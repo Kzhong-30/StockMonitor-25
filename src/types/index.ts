@@ -31,7 +31,7 @@ export type EasingFunction =
   | 'expo.inOut'
   | 'none';
 
-export interface AnimationConfig {
+export type AnimationConfig = {
   direction: AnimationDirection;
   scaleFrom: number;
   scaleTo: number;
@@ -50,9 +50,9 @@ export interface AnimationConfig {
   once: boolean;
   scrub: boolean;
   scrubAmount: number;
-}
+};
 
-export interface BaseElement {
+export type BaseElement = {
   id: string;
   type: ElementType;
   x: number;
@@ -60,26 +60,26 @@ export interface BaseElement {
   width: number;
   height: number;
   animation: AnimationConfig;
-}
+};
 
-export interface TextElement extends BaseElement {
+export type TextElement = BaseElement & {
   type: 'text';
   content: string;
   fontSize: number;
   fontWeight: number;
   color: string;
   textAlign: 'left' | 'center' | 'right';
-}
+};
 
-export interface ImageElement extends BaseElement {
+export type ImageElement = BaseElement & {
   type: 'image';
   src: string;
   alt: string;
   borderRadius: number;
   objectFit: 'cover' | 'contain' | 'fill';
-}
+};
 
-export interface CardElement extends BaseElement {
+export type CardElement = BaseElement & {
   type: 'card';
   title: string;
   content: string;
@@ -89,20 +89,20 @@ export interface CardElement extends BaseElement {
   shadow: boolean;
   titleColor: string;
   contentColor: string;
-}
+};
 
 export type CanvasElement = TextElement | ImageElement | CardElement;
 
 export type TemplateType = 'parallax' | 'stickyHeader' | 'progress' | 'splitScreen';
 
-export interface Project {
+export type Project = {
   id: string;
   name: string;
   createdAt: number;
   updatedAt: number;
   canvasHeight: number;
   elements: CanvasElement[];
-}
+};
 
 export const defaultAnimation: AnimationConfig = {
   direction: 'bottom',

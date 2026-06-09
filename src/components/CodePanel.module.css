@@ -1,0 +1,171 @@
+.cpContainer {
+  width: 400px;
+  height: 100%;
+  background: #1e293b;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.cpHeader {
+  padding: 16px 20px;
+  border-bottom: 1px solid #334155;
+  background: #0f172a;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cpHeaderRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cpHeaderTitle {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.cpHeaderSub {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.cpExportBtn {
+  padding: 8px 14px;
+  background: #10b981;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.cpTabs {
+  display: flex;
+  padding: 8px 8px 0 8px;
+  gap: 4px;
+  background: #0f172a;
+}
+
+.cpTabItem {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 6px;
+  border: none;
+  border-radius: 8px 8px 0 0;
+  cursor: pointer;
+  font-size: 12px;
+  transition: all 0.15s;
+}
+
+.cpTabItemActive {
+  background: #e2e8f0;
+  color: #1e293b;
+  font-weight: 600;
+}
+
+.cpTabItemInactive {
+  background: transparent;
+  color: #64748b;
+  font-weight: 400;
+}
+
+.cpTabIcon {
+}
+
+.cpTabLabel {
+  font-size: 11px;
+}
+
+.cpCodeArea {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: #0f172a;
+  overflow: hidden;
+}
+
+.cpCodeHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: #020617;
+  border-bottom: 1px solid #1e293b;
+}
+
+.cpDots {
+  display: flex;
+  gap: 6px;
+}
+
+.cpDot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.cpDotRed {
+  background: #ff5f57;
+}
+
+.cpDotYellow {
+  background: #febc2e;
+}
+
+.cpDotGreen {
+  background: #28c840;
+}
+
+.cpCopyBtn {
+  padding: 5px 10px;
+  background: transparent;
+  color: #94a3b8;
+  border: 1px solid #334155;
+  border-radius: 6px;
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.cpPreCode {
+  flex: 1;
+  margin: 0;
+  padding: 16px;
+  overflow-y: auto;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #e2e8f0;
+  font-family: "SF Mono", "Fira Code", "Cascadia Code", Consolas, monospace;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.cpHint {
+  padding: 24px;
+  background: #020617;
+  border-top: 1px solid #1e293b;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.cpHintIcon {
+  font-size: 24px;
+  margin-bottom: 8px;
+}
+
+.cpHintText {
+  font-size: 12px;
+  color: #64748b;
+  text-align: center;
+  line-height: 1.6;
+}

@@ -11,11 +11,17 @@ import {
   createDefaultCardElement,
   defaultAnimation,
 } from '../types';
+import { validateProject, validateProjectList } from '../utils/validators';
 
 const generateId = () => Math.random().toString(36).substring(2, 11);
 
 const STORAGE_KEY = 'scroll-trigger-projects';
 const CURRENT_PROJECT_KEY = 'scroll-trigger-current';
+const MAX_HISTORY = 50;
+
+interface SelectedSnapshot {
+  elementId: string | null;
+}
 
 interface AppState {
   project: Project;
@@ -23,6 +29,13 @@ interface AppState {
   isPreviewMode: boolean;
   savedProjects: Project[];
   showProjectManager: boolean;
+
+  past: Project[];
+  future: Project[];
+  selectedHistory: SelectedSnapshot[];
+  futureSelectedHistory: SelectedSnapshot[];
+  canUndo: boolean;
+  canRedo: boolean;
 
   setProject: (project: Project) => void;
   setSelectedElementId: (id: string | null) => void;
@@ -44,7 +57,18 @@ interface AppState {
   setShowProjectManager: (value: boolean) => void;
   applyTemplate: (template: TemplateType) => void;
   exportToHTML: () => string;
-};
+
+  undo: () => void;
+  redo: () => void;
+  _pushHistory: (current: Project, selectedElementId: string | null) => {
+    past: Project[];
+    future: Project[];
+    selectedHistory: SelectedSnapshot[];
+    futureSelectedHistory: SelectedSnapshot[];
+    canUndo: boolean;
+    canRedo: boolean;
+  };
+}
 
 const createNewProject = (): Project => ({
   id: generateId(),
@@ -58,20 +82,25 @@ const createNewProject = (): Project => ({
 const loadSavedProjects = (): Project[] => {
   try {
     const data = localStorage.getItem(STORAGE_KEY);
-    return data ? JSON.parse(data) : [];
+    return data ? validateProjectList(JSON.parse(data)) : [];
   } catch {
-    return [];
+    return validateProjectList([]);
   }
 };
 
 const loadCurrentProject = (): Project => {
   try {
     const data = localStorage.getItem(CURRENT_PROJECT_KEY);
-    return data ? JSON.parse(data) : createNewProject();
+    if (!data) return createNewProject();
+    const parsed = JSON.parse(data);
+    return validateProject(parsed);
   } catch {
-    return createNewProject();
+    return validateProject(null);
   }
 };
+
+const deepCloneProject = (project: Project): Project =>
+  JSON.parse(JSON.stringify(project));
 
 export const useAppStore = create<AppState>((set, get) => ({
   project: loadCurrentProject(),
@@ -79,6 +108,83 @@ export const useAppStore = create<AppState>((set, get) => ({
   isPreviewMode: false,
   savedProjects: loadSavedProjects(),
   showProjectManager: false,
+
+  past: [],
+  future: [],
+  selectedHistory: [],
+  futureSelectedHistory: [],
+  canUndo: false,
+  canRedo: false,
+
+  _pushHistory: (current: Project, selectedElementId: string | null) => {
+    const state = get();
+    const newPast = [...state.past, deepCloneProject(current)];
+    const newSelectedHistory = [...state.selectedHistory, { elementId: selectedElementId }];
+    if (newPast.length > MAX_HISTORY) {
+      newPast.splice(0, newPast.length - MAX_HISTORY);
+      newSelectedHistory.splice(0, newSelectedHistory.length - MAX_HISTORY);
+    }
+    return {
+      past: newPast,
+      future: [],
+      selectedHistory: newSelectedHistory,
+      futureSelectedHistory: [],
+      canUndo: newPast.length > 0,
+      canRedo: false,
+    };
+  },
+
+  undo: () => {
+    const state = get();
+    if (state.past.length === 0) return;
+
+    const newPast = [...state.past];
+    const previous = newPast.pop()!;
+    const newSelectedHistory = [...state.selectedHistory];
+    const previousSelected = newSelectedHistory.pop()!;
+
+    const newFuture = [deepCloneProject(state.project), ...state.future];
+    const newFutureSelectedHistory = [{ elementId: state.selectedElementId }, ...state.futureSelectedHistory];
+
+    const newState = {
+      past: newPast,
+      future: newFuture,
+      selectedHistory: newSelectedHistory,
+      futureSelectedHistory: newFutureSelectedHistory,
+      project: previous,
+      selectedElementId: previousSelected.elementId,
+      canUndo: newPast.length > 0,
+      canRedo: newFuture.length > 0,
+    };
+    set(newState);
+    localStorage.setItem(CURRENT_PROJECT_KEY, JSON.stringify(previous));
+  },
+
+  redo: () => {
+    const state = get();
+    if (state.future.length === 0) return;
+
+    const newFuture = [...state.future];
+    const next = newFuture.shift()!;
+    const newFutureSelectedHistory = [...state.futureSelectedHistory];
+    const nextSelected = newFutureSelectedHistory.shift()!;
+
+    const newPast = [...state.past, deepCloneProject(state.project)];
+    const newSelectedHistory = [...state.selectedHistory, { elementId: state.selectedElementId }];
+
+    const newState = {
+      past: newPast,
+      future: newFuture,
+      selectedHistory: newSelectedHistory,
+      futureSelectedHistory: newFutureSelectedHistory,
+      project: next,
+      selectedElementId: nextSelected.elementId,
+      canUndo: newPast.length > 0,
+      canRedo: newFuture.length > 0,
+    };
+    set(newState);
+    localStorage.setItem(CURRENT_PROJECT_KEY, JSON.stringify(next));
+  },
 
   setProject: (project) => {
     set({ project });
@@ -90,7 +196,9 @@ export const useAppStore = create<AppState>((set, get) => ({
   setShowProjectManager: (value) => set({ showProjectManager: value }),
 
   addElement: (type) => {
-    const { project } = get();
+    const { project, selectedElementId: prevSelected } = get();
+    const history = get()._pushHistory(project, prevSelected);
+
     let newElement: CanvasElement;
     const id = generateId();
     const yOffset = project.elements.length * 80;
@@ -113,26 +221,38 @@ export const useAppStore = create<AppState>((set, get) => ({
       elements: [...project.elements, newElement],
       updatedAt: Date.now(),
     };
-    set({ project: updatedProject, selectedElementId: id });
+    set({
+      ...history,
+      project: updatedProject,
+      selectedElementId: id,
+    });
     localStorage.setItem(CURRENT_PROJECT_KEY, JSON.stringify(updatedProject));
   },
 
   updateElement: (id, updates) => {
-    const { project } = get();
-    const updatedProject = {
+    const { project, selectedElementId: prevSelected } = get();
+    const history = get()._pushHistory(project, prevSelected);
+
+    const updatedProject: Project = {
       ...project,
       elements: project.elements.map((el) =>
-        el.id === id ? { ...el, ...updates } : el
+        el.id === id ? ({ ...el, ...updates } as CanvasElement) : el
       ),
       updatedAt: Date.now(),
     };
-    set({ project: updatedProject });
+    set({
+      ...history,
+      project: updatedProject,
+      selectedElementId: prevSelected,
+    });
     localStorage.setItem(CURRENT_PROJECT_KEY, JSON.stringify(updatedProject));
   },
 
   updateElementAnimation: (id, updates) => {
-    const { project } = get();
-    const updatedProject = {
+    const { project, selectedElementId: prevSelected } = get();
+    const history = get()._pushHistory(project, prevSelected);
+
+    const updatedProject: Project = {
       ...project,
       elements: project.elements.map((el) =>
         el.id === id
@@ -141,28 +261,37 @@ export const useAppStore = create<AppState>((set, get) => ({
       ),
       updatedAt: Date.now(),
     };
-    set({ project: updatedProject });
+    set({
+      ...history,
+      project: updatedProject,
+      selectedElementId: prevSelected,
+    });
     localStorage.setItem(CURRENT_PROJECT_KEY, JSON.stringify(updatedProject));
   },
 
   deleteElement: (id) => {
-    const { project, selectedElementId } = get();
+    const { project, selectedElementId: prevSelected } = get();
+    const history = get()._pushHistory(project, prevSelected);
+
     const updatedProject = {
       ...project,
       elements: project.elements.filter((el) => el.id !== id),
       updatedAt: Date.now(),
     };
+    const newSelectedId = prevSelected === id ? null : prevSelected;
     set({
+      ...history,
       project: updatedProject,
-      selectedElementId: selectedElementId === id ? null : selectedElementId,
+      selectedElementId: newSelectedId,
     });
     localStorage.setItem(CURRENT_PROJECT_KEY, JSON.stringify(updatedProject));
   },
 
   duplicateElement: (id) => {
-    const { project } = get();
+    const { project, selectedElementId: prevSelected } = get();
     const element = project.elements.find((el) => el.id === id);
     if (!element) return;
+    const history = get()._pushHistory(project, prevSelected);
 
     const newId = generateId();
     const newElement = {
@@ -177,21 +306,37 @@ export const useAppStore = create<AppState>((set, get) => ({
       elements: [...project.elements, newElement],
       updatedAt: Date.now(),
     };
-    set({ project: updatedProject, selectedElementId: newId });
+    set({
+      ...history,
+      project: updatedProject,
+      selectedElementId: newId,
+    });
     localStorage.setItem(CURRENT_PROJECT_KEY, JSON.stringify(updatedProject));
   },
 
   updateCanvasHeight: (height) => {
-    const { project } = get();
+    const { project, selectedElementId: prevSelected } = get();
+    const history = get()._pushHistory(project, prevSelected);
+
     const updatedProject = { ...project, canvasHeight: height, updatedAt: Date.now() };
-    set({ project: updatedProject });
+    set({
+      ...history,
+      project: updatedProject,
+      selectedElementId: prevSelected,
+    });
     localStorage.setItem(CURRENT_PROJECT_KEY, JSON.stringify(updatedProject));
   },
 
   updateProjectName: (name) => {
-    const { project } = get();
+    const { project, selectedElementId: prevSelected } = get();
+    const history = get()._pushHistory(project, prevSelected);
+
     const updatedProject = { ...project, name, updatedAt: Date.now() };
-    set({ project: updatedProject });
+    set({
+      ...history,
+      project: updatedProject,
+      selectedElementId: prevSelected,
+    });
     localStorage.setItem(CURRENT_PROJECT_KEY, JSON.stringify(updatedProject));
   },
 
@@ -228,12 +373,23 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 
   newProject: () => {
+    const { project, selectedElementId: prevSelected } = get();
+    const history = get()._pushHistory(project, prevSelected);
+
     const newProj = createNewProject();
-    set({ project: newProj, selectedElementId: null, showProjectManager: false });
+    set({
+      ...history,
+      project: newProj,
+      selectedElementId: null,
+      showProjectManager: false,
+    });
     localStorage.setItem(CURRENT_PROJECT_KEY, JSON.stringify(newProj));
   },
 
   applyTemplate: (template) => {
+    const { project, selectedElementId: prevSelected } = get();
+    const history = get()._pushHistory(project, prevSelected);
+
     const newElements: CanvasElement[] = [];
 
     switch (template) {
@@ -266,7 +422,7 @@ export const useAppStore = create<AppState>((set, get) => ({
         header.x = 0; header.y = 0; header.width = 1200; header.height = 120;
         header.content = '固定标题 - 滚动时保持在顶部';
         header.fontSize = 36; header.color = '#1a1a1a'; header.textAlign = 'center';
-        header.animation = { ...defaultAnimation, direction: 'none', scaleFrom: 1, opacityFrom: 1, opacityTo: 1, triggerStart: 'top top', triggerEnd: '2000px top' as any, scrub: true, scrubAmount: 1, duration: 0, once: false };
+        header.animation = { ...defaultAnimation, direction: 'none', scaleFrom: 1, opacityFrom: 1, opacityTo: 1, triggerStart: 'top top' as any, triggerEnd: '2000px top' as any, scrub: true, scrubAmount: 1, duration: 0, once: false };
 
         const content1 = createDefaultCardElement(generateId());
         content1.x = 100; content1.y = 300; content1.width = 500; content1.height = 300;
@@ -336,7 +492,11 @@ export const useAppStore = create<AppState>((set, get) => ({
       canvasHeight: 3000,
       elements: newElements,
     };
-    set({ project: newProj, selectedElementId: null });
+    set({
+      ...history,
+      project: newProj,
+      selectedElementId: null,
+    });
     localStorage.setItem(CURRENT_PROJECT_KEY, JSON.stringify(newProj));
   },
 
@@ -349,31 +509,20 @@ export const useAppStore = create<AppState>((set, get) => ({
 const generateHTML = (project: Project): string => {
   let elementsHTML = '';
   let elementsJS = '';
+  let elementsCSS = '';
 
   project.elements.forEach((el) => {
     const anim = el.animation;
-    const initialStyles: string[] = [];
-    const animProps: string[] = [];
+    const inlineStyles: string[] = [];
+    const cssStyles: string[] = [];
 
-    initialStyles.push(`position: absolute`);
-    initialStyles.push(`left: ${el.x}px`);
-    initialStyles.push(`top: ${el.y}px`);
-    initialStyles.push(`width: ${el.width}px`);
-    initialStyles.push(`height: ${el.height}px`);
+    inlineStyles.push('position: absolute');
+    inlineStyles.push(`left: ${el.x}px`);
+    inlineStyles.push(`top: ${el.y}px`);
+    inlineStyles.push(`width: ${el.width}px`);
+    inlineStyles.push(`height: ${el.height}px`);
 
-    if (anim.direction === 'top') {
-      initialStyles.push(`transform: translateY(-100px)`);
-    } else if (anim.direction === 'bottom') {
-      initialStyles.push(`transform: translateY(100px)`);
-    } else if (anim.direction === 'left') {
-      initialStyles.push(`transform: translateX(-100px)`);
-    } else if (anim.direction === 'right') {
-      initialStyles.push(`transform: translateX(100px)`);
-    }
-
-    initialStyles.push(`opacity: ${anim.opacityFrom}`);
-
-    let transformParts: string[] = [];
+    const transformParts: string[] = [];
     if (anim.direction === 'top') transformParts.push('translateY(-100px)');
     else if (anim.direction === 'bottom') transformParts.push('translateY(100px)');
     else if (anim.direction === 'left') transformParts.push('translateX(-100px)');
@@ -381,34 +530,28 @@ const generateHTML = (project: Project): string => {
     if (anim.scaleFrom !== 1) transformParts.push(`scale(${anim.scaleFrom})`);
     if (anim.rotationFrom !== 0) transformParts.push(`rotate(${anim.rotationFrom}deg)`);
 
-    const dirIdx = initialStyles.findIndex(s => s.startsWith('transform:'));
     if (transformParts.length > 0) {
-      const transformStr = `transform: ${transformParts.join(' ')}`;
-      if (dirIdx >= 0) {
-        initialStyles[dirIdx] = transformStr;
-      } else {
-        initialStyles.push(transformStr);
-      }
-    } else if (dirIdx >= 0) {
-      initialStyles.splice(dirIdx, 1);
+      cssStyles.push(`transform: ${transformParts.join(' ')}`);
     }
 
+    cssStyles.push(`opacity: ${anim.opacityFrom}`);
+
     if (el.type === 'text') {
-      initialStyles.push(`font-size: ${el.fontSize}px`);
-      initialStyles.push(`font-weight: ${el.fontWeight}`);
-      initialStyles.push(`color: ${anim.enableColorChange ? anim.colorFrom : el.color}`);
-      initialStyles.push(`text-align: ${el.textAlign}`);
-      initialStyles.push(`display: flex`);
-      initialStyles.push(`align-items: center`);
+      cssStyles.push(`font-size: ${el.fontSize}px`);
+      cssStyles.push(`font-weight: ${el.fontWeight}`);
+      cssStyles.push(`color: ${anim.enableColorChange ? anim.colorFrom : el.color}`);
+      cssStyles.push(`text-align: ${el.textAlign}`);
+      cssStyles.push(`display: flex`);
+      cssStyles.push(`align-items: center`);
     } else if (el.type === 'image') {
-      initialStyles.push(`border-radius: ${el.borderRadius}px`);
-      initialStyles.push(`overflow: hidden`);
+      cssStyles.push(`border-radius: ${el.borderRadius}px`);
+      cssStyles.push(`overflow: hidden`);
     } else if (el.type === 'card') {
-      initialStyles.push(`background: ${el.backgroundColor}`);
-      initialStyles.push(`border-radius: ${el.borderRadius}px`);
-      initialStyles.push(`padding: ${el.padding}px`);
-      initialStyles.push(`box-sizing: border-box`);
-      if (el.shadow) initialStyles.push(`box-shadow: 0 10px 40px rgba(0,0,0,0.1)`);
+      cssStyles.push(`background: ${el.backgroundColor}`);
+      cssStyles.push(`border-radius: ${el.borderRadius}px`);
+      cssStyles.push(`padding: ${el.padding}px`);
+      cssStyles.push(`box-sizing: border-box`);
+      if (el.shadow) cssStyles.push(`box-shadow: 0 10px 40px rgba(0,0,0,0.1)`);
     }
 
     let innerHTML = '';
@@ -420,7 +563,9 @@ const generateHTML = (project: Project): string => {
       innerHTML = `<h3 style="margin:0 0 12px 0;color:${el.titleColor};font-size:20px">${el.title}</h3><p style="margin:0;color:${el.contentColor};font-size:14px;line-height:1.6">${el.content}</p>`;
     }
 
-    elementsHTML += `    <div id="el-${el.id}" style="${initialStyles.join('; ')}">${innerHTML}</div>\n`;
+    elementsHTML += `    <div id="el-${el.id}" style="${inlineStyles.join('; ')}">${innerHTML}</div>\n`;
+
+    elementsCSS += `    #el-${el.id} {\n      ${cssStyles.join(';\n      ')};\n    }\n`;
 
     const toProps: string[] = [];
     if (anim.direction !== 'none') toProps.push(`x: 0, y: 0`);
@@ -470,7 +615,7 @@ const generateHTML = (project: Project): string => {
       margin: 0 auto;
       height: ${project.canvasHeight}px;
     }
-  </style>
+${elementsCSS}  </style>
 </head>
 <body>
   <div id="canvas">

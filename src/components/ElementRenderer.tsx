@@ -11,13 +11,18 @@ interface ElementRendererProps {
   isPreview: boolean;
 }
 
-export const ElementRenderer: React.FC<ElementRendererProps> = ({ element, isPreview }) => {
+export const ElementRenderer: React.FC<ElementRendererProps> = ({ element, isPreview: isPreviewMode }) => {
   const ref = useRef<HTMLDivElement>(null);
-  const { selectedElementId, setSelectedElementId, isPreviewMode } = useAppStore();
+  const { selectedElementId, setSelectedElementId } = useAppStore();
   const isSelected = selectedElementId === element.id;
 
   useEffect(() => {
-    if (!ref.current || !isPreviewMode) return;
+    if (!ref.current) return;
+
+    if (!isPreviewMode) {
+      gsap.set(ref.current, { clearProps: 'all' });
+      return;
+    }
 
     const ctx = gsap.context(() => {
       const anim = element.animation;
@@ -72,15 +77,28 @@ export const ElementRenderer: React.FC<ElementRendererProps> = ({ element, isPre
         ...toVars,
         scrollTrigger: scrollTriggerConfig,
       });
+
+      ScrollTrigger.refresh();
     }, ref);
 
+    const timer = setTimeout(() => {
+      ScrollTrigger.refresh();
+    }, 0);
+
     return () => {
+      clearTimeout(timer);
       ctx.revert();
       ScrollTrigger.getAll().forEach(st => {
         if (st.trigger === ref.current) st.kill();
       });
     };
-  }, [element, isPreviewMode]);
+  }, [element, element.animation, isPreviewMode]);
+
+  useEffect(() => {
+    if (isPreviewMode) {
+      document.querySelector('.canvas-container')?.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }, [isPreviewMode]);
 
   const handleClick = (e: React.MouseEvent) => {
     if (!isPreviewMode) {

@@ -1,0 +1,191 @@
+.canvasContainer {
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  position: relative;
+  outline: none;
+}
+
+.canvasContainerEdit {
+  background:
+    repeating-linear-gradient(
+      0deg,
+      #f1f5f9,
+      #f1f5f9 1px,
+      transparent 1px,
+      transparent 20px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      #f1f5f9,
+      #f1f5f9 1px,
+      transparent 1px,
+      transparent 20px
+    );
+}
+
+.canvasContainerPreview {
+  background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+}
+
+.canvasStage {
+  position: relative;
+  width: 1200px;
+  margin: 0 auto;
+}
+
+.canvasStageEdit {
+  background: white;
+  box-shadow: 0 0 0 1px #e2e8f0;
+}
+
+.canvasStagePreview {
+  background: transparent;
+  box-shadow: none;
+}
+
+.historyIndicator {
+  position: sticky;
+  top: 8px;
+  left: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 12px;
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(8px);
+  border-radius: 8px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  font-size: 12px;
+  color: #475569;
+  z-index: 200;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  margin-left: 8px;
+}
+
+.historyDot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.historyDotActive {
+  background: #22c55e;
+}
+
+.historyDotInactive {
+  background: #cbd5e1;
+}
+
+.historyDivider {
+  color: #e2e8f0;
+}
+
+.historyHint {
+  color: #94a3b8;
+  margin-left: 2px;
+}
+
+.historyItem {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.elementWrapper {
+  position: absolute;
+}
+
+.resizeHandle {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  background: #3b82f6;
+  border: 2px solid white;
+  border-radius: 2px;
+  z-index: 100;
+}
+
+.resizeHandleNw {
+  top: -8px;
+  left: -8px;
+  cursor: nw-resize;
+}
+
+.resizeHandleN {
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  cursor: n-resize;
+}
+
+.resizeHandleNe {
+  top: -8px;
+  right: -8px;
+  cursor: ne-resize;
+}
+
+.resizeHandleE {
+  top: 50%;
+  right: -8px;
+  transform: translateY(-50%);
+  cursor: e-resize;
+}
+
+.resizeHandleSe {
+  bottom: -8px;
+  right: -8px;
+  cursor: se-resize;
+}
+
+.resizeHandleS {
+  bottom: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  cursor: s-resize;
+}
+
+.resizeHandleSw {
+  bottom: -8px;
+  left: -8px;
+  cursor: sw-resize;
+}
+
+.resizeHandleW {
+  top: 50%;
+  left: -8px;
+  transform: translateY(-50%);
+  cursor: w-resize;
+}
+
+.actionToolbar {
+  position: absolute;
+  top: -32px;
+  right: 0;
+  display: flex;
+  gap: 4px;
+  z-index: 101;
+}
+
+.actionBtn {
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 6px;
+  color: white;
+  cursor: pointer;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.actionBtnBlue {
+  background: #3b82f6;
+}
+
+.actionBtnRed {
+  background: #ef4444;
+}

@@ -1,0 +1,183 @@
+.tbContainer {
+  width: 260px;
+  height: 100%;
+  background: #f8fafc;
+  border-right: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  overflow-y: auto;
+  gap: 20px;
+  flex-shrink: 0;
+}
+
+.tbHeader {
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.tbHeaderTitle {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.tbHeaderSub {
+  font-size: 12px;
+  color: #64748b;
+  margin-top: 4px;
+}
+
+.tbSection {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tbSectionTitle {
+  font-size: 12px;
+  font-weight: 700;
+  color: #475569;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.tbButtonGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.tbElementBtn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 8px;
+  border: 1px solid;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.tbElementBtnBlue {
+  border-color: #3b82f633;
+  background: #3b82f611;
+}
+
+.tbElementBtnGreen {
+  border-color: #10b98133;
+  background: #10b98111;
+}
+
+.tbElementBtnPurple {
+  border-color: #8b5cf633;
+  background: #8b5cf611;
+}
+
+.tbElementBtnIcon {
+  font-size: 22px;
+}
+
+.tbElementBtnLabel {
+  font-size: 12px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.tbTemplateBtn {
+  display: flex;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid #e2e8f0;
+  background: white;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.tbTemplateBtnIcon {
+  font-size: 20px;
+}
+
+.tbTemplateBtnInfo {
+  text-align: left;
+  flex: 1;
+  margin-left: 10px;
+}
+
+.tbTemplateBtnTitle {
+  font-weight: 600;
+  font-size: 13px;
+  color: #1e293b;
+}
+
+.tbTemplateBtnDesc {
+  font-size: 11px;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+.tbCanvasLabel {
+  font-size: 12px;
+  color: #475569;
+  font-weight: 500;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tbCanvasRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tbCanvasSlider {
+  flex: 1;
+  cursor: pointer;
+}
+
+.tbCanvasNumInput {
+  width: 60px;
+  padding: 4px 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 12px;
+  outline: none;
+}
+
+.tbCanvasInfo {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.tbBottomSection {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tbPrimaryBtn {
+  padding: 10px 16px;
+  background: #3b82f6;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.tbSecondaryBtn {
+  padding: 10px 16px;
+  background: white;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}

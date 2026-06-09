@@ -4,8 +4,11 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useAppStore } from '../store';
 import { ElementRenderer } from './ElementRenderer';
 import type { CanvasElement } from '../types';
+import styles from './Canvas.module.css';
 
 gsap.registerPlugin(ScrollTrigger);
+
+const CANVAS_WIDTH = 1200;
 
 export const Canvas: React.FC = () => {
   const {
@@ -16,18 +19,54 @@ export const Canvas: React.FC = () => {
     deleteElement,
     duplicateElement,
     isPreviewMode,
+    undo,
+    redo,
+    canUndo,
+    canRedo,
   } = useAppStore();
 
   const containerRef = useRef<HTMLDivElement>(null);
   const [dragging, setDragging] = useState<string | null>(null);
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
-  const [resizeInfo, setResizeInfo] = useState<{ id: string; handle: string; startX: number; startY: number; startW: number; startH: number } | null>(null);
+  const [resizeInfo, setResizeInfo] = useState<{ id: string; handle: string; startX: number; startY: number; startW: number; startH: number; elementX: number; elementY: number } | null>(null);
 
   useEffect(() => {
     return () => {
       ScrollTrigger.getAll().forEach((st) => st.kill());
     };
   }, []);
+
+  useEffect(() => {
+    const handleGlobalKeyDown = (e: KeyboardEvent) => {
+      if (isPreviewMode) return;
+
+      const active = document.activeElement as HTMLElement | null;
+      if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable)) return;
+
+      const isCtrl = e.ctrlKey || e.metaKey;
+
+      if (isCtrl && !e.shiftKey && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        undo();
+        return;
+      }
+
+      if (isCtrl && e.shiftKey && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        redo();
+        return;
+      }
+
+      if (isCtrl && e.key.toLowerCase() === 'y') {
+        e.preventDefault();
+        redo();
+        return;
+      }
+    };
+
+    window.addEventListener('keydown', handleGlobalKeyDown);
+    return () => window.removeEventListener('keydown', handleGlobalKeyDown);
+  }, [isPreviewMode, undo, redo]);
 
   const handleCanvasClick = () => {
     if (!isPreviewMode) {
@@ -54,11 +93,21 @@ export const Canvas: React.FC = () => {
     const containerRect = containerRef.current.getBoundingClientRect();
 
     if (dragging) {
-      const newX = e.clientX - containerRect.left - dragOffset.x;
-      const newY = e.clientY - containerRect.top - dragOffset.y + (containerRef.current.scrollTop || 0);
+      const element = project.elements.find((el) => el.id === dragging);
+      if (!element) return;
+
+      const rawX = e.clientX - containerRect.left - dragOffset.x;
+      const rawY = e.clientY - containerRect.top - dragOffset.y + (containerRef.current.scrollTop || 0);
+
+      const maxX = CANVAS_WIDTH - element.width;
+      const maxY = project.canvasHeight - element.height;
+
+      const newX = Math.max(0, Math.min(maxX, Math.round(rawX)));
+      const newY = Math.max(0, Math.min(maxY, Math.round(rawY)));
+
       updateElement(dragging, {
-        x: Math.max(0, Math.round(newX)),
-        y: Math.max(0, Math.round(newY)),
+        x: newX,
+        y: newY,
       });
     }
 
@@ -67,15 +116,29 @@ export const Canvas: React.FC = () => {
       const dy = e.clientY - resizeInfo.startY;
       let newW = resizeInfo.startW;
       let newH = resizeInfo.startH;
+      let newX = resizeInfo.elementX;
+      let newY = resizeInfo.elementY;
 
-      if (resizeInfo.handle.includes('e')) newW = Math.max(50, resizeInfo.startW + dx);
-      if (resizeInfo.handle.includes('w')) newW = Math.max(50, resizeInfo.startW - dx);
-      if (resizeInfo.handle.includes('s')) newH = Math.max(30, resizeInfo.startH + dy);
-      if (resizeInfo.handle.includes('n')) newH = Math.max(30, resizeInfo.startH - dy);
+      if (resizeInfo.handle.includes('e')) {
+        newW = Math.max(50, Math.min(CANVAS_WIDTH - resizeInfo.elementX, resizeInfo.startW + dx));
+      }
+      if (resizeInfo.handle.includes('w')) {
+        newW = Math.max(50, Math.min(resizeInfo.startW + resizeInfo.elementX, resizeInfo.startW - dx));
+        newX = resizeInfo.elementX + (resizeInfo.startW - newW);
+      }
+      if (resizeInfo.handle.includes('s')) {
+        newH = Math.max(30, Math.min(project.canvasHeight - resizeInfo.elementY, resizeInfo.startH + dy));
+      }
+      if (resizeInfo.handle.includes('n')) {
+        newH = Math.max(30, Math.min(resizeInfo.startH + resizeInfo.elementY, resizeInfo.startH - dy));
+        newY = resizeInfo.elementY + (resizeInfo.startH - newH);
+      }
 
       updateElement(resizeInfo.id, {
         width: Math.round(newW),
         height: Math.round(newH),
+        x: Math.round(newX),
+        y: Math.round(newY),
       });
     }
   };
@@ -95,15 +158,21 @@ export const Canvas: React.FC = () => {
       startY: e.clientY,
       startW: element.width,
       startH: element.height,
+      elementX: element.x,
+      elementY: element.y,
     });
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (isPreviewMode || !selectedElementId) return;
+    if (isPreviewMode) return;
+
+    const isCtrl = e.ctrlKey || e.metaKey;
+
+    if (!selectedElementId) return;
     if (e.key === 'Delete' || e.key === 'Backspace') {
       deleteElement(selectedElementId);
     }
-    if (e.key === 'd' && (e.metaKey || e.ctrlKey)) {
+    if (e.key === 'd' && isCtrl) {
       e.preventDefault();
       duplicateElement(selectedElementId);
     }
@@ -112,32 +181,23 @@ export const Canvas: React.FC = () => {
   const renderResizeHandles = (element: CanvasElement) => {
     if (!isSelected(element.id) || isPreviewMode) return null;
     const handles = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
-    const positions: Record<string, React.CSSProperties> = {
-      nw: { top: -6, left: -6, cursor: 'nw-resize' },
-      n: { top: -6, left: '50%', transform: 'translateX(-50%)', cursor: 'n-resize' },
-      ne: { top: -6, right: -6, cursor: 'ne-resize' },
-      e: { top: '50%', right: -6, transform: 'translateY(-50%)', cursor: 'e-resize' },
-      se: { bottom: -6, right: -6, cursor: 'se-resize' },
-      s: { bottom: -6, left: '50%', transform: 'translateX(-50%)', cursor: 's-resize' },
-      sw: { bottom: -6, left: -6, cursor: 'sw-resize' },
-      w: { top: '50%', left: -6, transform: 'translateY(-50%)', cursor: 'w-resize' },
+    const handleClasses: Record<string, string> = {
+      nw: styles.resizeHandleNw,
+      n: styles.resizeHandleN,
+      ne: styles.resizeHandleNe,
+      e: styles.resizeHandleE,
+      se: styles.resizeHandleSe,
+      s: styles.resizeHandleS,
+      sw: styles.resizeHandleSw,
+      w: styles.resizeHandleW,
     };
     return (
       <>
         {handles.map((h) => (
           <div
             key={h}
+            className={`${styles.resizeHandle} ${handleClasses[h]}`}
             onMouseDown={(e) => handleResizeStart(e, element, h)}
-            style={{
-              position: 'absolute',
-              width: 10,
-              height: 10,
-              background: '#3b82f6',
-              border: '2px solid white',
-              borderRadius: 2,
-              ...positions[h],
-              zIndex: 100,
-            }}
           />
         ))}
       </>
@@ -146,57 +206,50 @@ export const Canvas: React.FC = () => {
 
   const isSelected = (id: string) => selectedElementId === id;
 
+  const containerClasses = `${styles.canvasContainer} ${isPreviewMode ? styles.canvasContainerPreview : styles.canvasContainerEdit}`;
+  const stageClasses = `${styles.canvasStage} ${isPreviewMode ? styles.canvasStagePreview : styles.canvasStageEdit}`;
+
   return (
     <div
       ref={containerRef}
-      className="canvas-container"
+      className={containerClasses}
       onClick={handleCanvasClick}
       onMouseMove={handleMouseMove}
       onMouseUp={handleMouseUp}
       onMouseLeave={handleMouseUp}
       onKeyDown={handleKeyDown}
       tabIndex={0}
-      style={{
-        width: '100%',
-        height: '100%',
-        overflowY: 'auto',
-        background: isPreviewMode
-          ? 'linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%)'
-          : `
-            repeating-linear-gradient(
-              0deg,
-              #f1f5f9,
-              #f1f5f9 1px,
-              transparent 1px,
-              transparent 20px
-            ),
-            repeating-linear-gradient(
-              90deg,
-              #f1f5f9,
-              #f1f5f9 1px,
-              transparent 1px,
-              transparent 20px
-            )
-          `,
-        position: 'relative',
-        outline: 'none',
-      }}
     >
+      {!isPreviewMode && (
+        <div className={styles.historyIndicator}>
+          <span className={styles.historyItem}>
+            <span className={`${styles.historyDot} ${canUndo ? styles.historyDotActive : styles.historyDotInactive}`} />
+            撤销
+            <span className={styles.historyHint}>
+              Ctrl/⌘+Z
+            </span>
+          </span>
+          <span className={styles.historyDivider}>|</span>
+          <span className={styles.historyItem}>
+            <span className={`${styles.historyDot} ${canRedo ? styles.historyDotActive : styles.historyDotInactive}`} />
+            重做
+            <span className={styles.historyHint}>
+              Ctrl/⌘+⇧+Z / Ctrl/⌘+Y
+            </span>
+          </span>
+        </div>
+      )}
       <div
+        className={stageClasses}
         style={{
-          position: 'relative',
-          width: 1200,
           height: project.canvasHeight,
-          margin: '0 auto',
-          background: isPreviewMode ? 'transparent' : 'white',
-          boxShadow: isPreviewMode ? 'none' : '0 0 0 1px #e2e8f0',
         }}
       >
         {project.elements.map((element) => (
           <div
             key={element.id}
+            className={styles.elementWrapper}
             style={{
-              position: 'absolute',
               left: element.x,
               top: element.y,
               width: element.width,
@@ -207,26 +260,17 @@ export const Canvas: React.FC = () => {
             <ElementRenderer element={element} isPreview={isPreviewMode} />
             {renderResizeHandles(element)}
             {isSelected(element.id) && !isPreviewMode && (
-              <div
-                style={{
-                  position: 'absolute',
-                  top: -32,
-                  right: 0,
-                  display: 'flex',
-                  gap: 4,
-                  zIndex: 101,
-                }}
-              >
+              <div className={styles.actionToolbar}>
                 <button
+                  className={`${styles.actionBtn} ${styles.actionBtnBlue}`}
                   onClick={(e) => { e.stopPropagation(); duplicateElement(element.id); }}
-                  style={buttonStyle('#3b82f6')}
                   title="复制 (Ctrl/⌘ + D)"
                 >
                   📋
                 </button>
                 <button
+                  className={`${styles.actionBtn} ${styles.actionBtnRed}`}
                   onClick={(e) => { e.stopPropagation(); deleteElement(element.id); }}
-                  style={buttonStyle('#ef4444')}
                   title="删除 (Delete)"
                 >
                   🗑️
@@ -239,18 +283,3 @@ export const Canvas: React.FC = () => {
     </div>
   );
 };
-
-const buttonStyle = (color: string): React.CSSProperties => ({
-  width: 28,
-  height: 28,
-  border: 'none',
-  borderRadius: 6,
-  background: color,
-  color: 'white',
-  cursor: 'pointer',
-  fontSize: 14,
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  boxShadow: '0 2px 8px rgba(0,0,0,0.15)',
-});

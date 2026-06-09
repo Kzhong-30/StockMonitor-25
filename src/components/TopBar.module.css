@@ -1,0 +1,151 @@
+.topContainer {
+  height: 56px;
+  background: white;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  gap: 20px;
+  flex-shrink: 0;
+}
+
+.topLeft {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.topLogo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.topLogoIcon {
+  font-size: 22px;
+}
+
+.topLogoText {
+  font-size: 15px;
+  font-weight: 800;
+  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.topCenter {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+}
+
+.topBadge {
+  display: flex;
+  align-items: center;
+  padding: 6px 14px;
+  background: #f8fafc;
+  border-radius: 20px;
+  border: 1px solid #e2e8f0;
+}
+
+.topBadgeIcon {
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.topBadgeName {
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+  margin-left: 6px;
+}
+
+.topBadgeCount {
+  margin-left: 10px;
+  padding: 2px 8px;
+  background: #e2e8f0;
+  color: #475569;
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.topRight {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.topModeToggle {
+  display: flex;
+  background: #f1f5f9;
+  border-radius: 8px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.topModeBtn {
+  padding: 6px 14px;
+  border: none;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  background: transparent;
+  color: #64748b;
+}
+
+.topModeBtnActiveEdit {
+  background: #3b82f6;
+  color: white;
+}
+
+.topModeBtnActivePreview {
+  background: #10b981;
+  color: white;
+}
+
+.topDivider {
+  width: 1px;
+  height: 28px;
+  background: #e2e8f0;
+  margin: 0 4px;
+}
+
+.topIconBtn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+  color: #475569;
+  transition: all 0.15s;
+}
+
+.topIconBtnLabel {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.topExportBtn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+  color: white;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
+  transition: transform 0.15s;
+}

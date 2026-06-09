@@ -1,4 +1,3 @@
-import React from 'react';
 import { TopBar } from './components/TopBar';
 import { Toolbar } from './components/Toolbar';
 import { Canvas } from './components/Canvas';
@@ -6,16 +5,17 @@ import { PropertyPanel } from './components/PropertyPanel';
 import { CodePanel } from './components/CodePanel';
 import { ProjectManager } from './components/ProjectManager';
 import { useAppStore } from './store';
+import styles from './App.module.css';
 
 function App() {
   const { isPreviewMode } = useAppStore();
 
   return (
-    <div style={appStyle}>
+    <div className={styles.appRoot}>
       <TopBar />
-      <div style={mainStyle}>
+      <div className={styles.appMain}>
         {!isPreviewMode && <Toolbar />}
-        <div style={canvasWrapperStyle}>
+        <div className={styles.appCanvasWrap}>
           <Canvas />
         </div>
         {!isPreviewMode && <PropertyPanel />}
@@ -25,28 +25,5 @@ function App() {
     </div>
   );
 }
-
-const appStyle: React.CSSProperties = {
-  width: '100vw',
-  height: '100vh',
-  display: 'flex',
-  flexDirection: 'column',
-  overflow: 'hidden',
-  background: '#f1f5f9',
-  fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
-};
-
-const mainStyle: React.CSSProperties = {
-  flex: 1,
-  display: 'flex',
-  overflow: 'hidden',
-};
-
-const canvasWrapperStyle: React.CSSProperties = {
-  flex: 1,
-  overflow: 'hidden',
-  display: 'flex',
-  flexDirection: 'column',
-};
 
 export default App;
