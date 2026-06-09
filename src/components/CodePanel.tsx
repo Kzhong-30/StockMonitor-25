@@ -1,10 +1,11 @@
-import React, { useState, useMemo } from 'react';
+import { useState, useMemo } from 'react';
+import type { FC } from 'react';
 import { useAppStore } from '../store';
 import { generateFullCode, generateElementCode, generateHTMLStructure, generateCSS } from '../utils/codeGenerator';
 import type { CanvasElement } from '../types';
 import styles from './CodePanel.module.css';
 
-export const CodePanel: React.FC = () => {
+export const CodePanel: FC = () => {
   const { project, selectedElementId, exportToHTML } = useAppStore();
   const [activeTab, setActiveTab] = useState<'full' | 'element' | 'html' | 'css'>('full');
   const [copied, setCopied] = useState<string | null>(null);

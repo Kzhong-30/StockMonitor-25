@@ -89,13 +89,20 @@ const loadSavedProjects = (): Project[] => {
 };
 
 const loadCurrentProject = (): Project => {
+  let data: string | null = null;
   try {
-    const data = localStorage.getItem(CURRENT_PROJECT_KEY);
-    if (!data) return createNewProject();
+    data = localStorage.getItem(CURRENT_PROJECT_KEY);
+  } catch {
+    /* ignore read error */
+  }
+  if (!data) {
+    return createNewProject();
+  }
+  try {
     const parsed = JSON.parse(data);
     return validateProject(parsed);
   } catch {
-    return validateProject(null);
+    return createNewProject();
   }
 };
 
@@ -422,7 +429,7 @@ export const useAppStore = create<AppState>((set, get) => ({
         header.x = 0; header.y = 0; header.width = 1200; header.height = 120;
         header.content = '固定标题 - 滚动时保持在顶部';
         header.fontSize = 36; header.color = '#1a1a1a'; header.textAlign = 'center';
-        header.animation = { ...defaultAnimation, direction: 'none', scaleFrom: 1, opacityFrom: 1, opacityTo: 1, triggerStart: 'top top' as any, triggerEnd: '2000px top' as any, scrub: true, scrubAmount: 1, duration: 0, once: false };
+        header.animation = { ...defaultAnimation, direction: 'none', scaleFrom: 1, opacityFrom: 1, opacityTo: 1, triggerStart: 'top top', triggerEnd: '2000px top', scrub: true, scrubAmount: 1, duration: 0, once: false };
 
         const content1 = createDefaultCardElement(generateId());
         content1.x = 100; content1.y = 300; content1.width = 500; content1.height = 300;

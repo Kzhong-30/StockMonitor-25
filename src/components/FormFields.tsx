@@ -1,13 +1,13 @@
-import React from 'react';
+import type { FC, ReactNode } from 'react';
 import type { EasingFunction } from '../types';
 import styles from './FormFields.module.css';
 
 export interface SectionProps {
   title: string;
-  children: React.ReactNode;
+  children: ReactNode;
 }
 
-export const Section: React.FC<SectionProps> = ({ title, children }) => (
+export const Section: FC<SectionProps> = ({ title, children }) => (
   <div className={styles.fieldSection}>
     <div className={styles.fieldSectionTitle}>{title}</div>
     <div className={styles.fieldSectionContent}>{children}</div>
@@ -23,7 +23,7 @@ export interface NumberFieldProps {
   step?: number;
 }
 
-export const NumberField: React.FC<NumberFieldProps> = ({
+export const NumberField: FC<NumberFieldProps> = ({
   label,
   value,
   onChange,
@@ -54,7 +54,7 @@ export interface SliderFieldProps {
   step?: number;
 }
 
-export const SliderField: React.FC<SliderFieldProps> = ({
+export const SliderField: FC<SliderFieldProps> = ({
   label,
   value,
   onChange,
@@ -85,7 +85,7 @@ export interface TextFieldProps {
   onChange: (v: string) => void;
 }
 
-export const TextField: React.FC<TextFieldProps> = ({ label, value, onChange }) => (
+export const TextField: FC<TextFieldProps> = ({ label, value, onChange }) => (
   <label className={styles.fieldLabel}>
     {label}
     <input
@@ -103,7 +103,7 @@ export interface TextAreaFieldProps {
   onChange: (v: string) => void;
 }
 
-export const TextAreaField: React.FC<TextAreaFieldProps> = ({ label, value, onChange }) => (
+export const TextAreaField: FC<TextAreaFieldProps> = ({ label, value, onChange }) => (
   <label className={styles.fieldLabel}>
     {label}
     <textarea
@@ -121,7 +121,7 @@ export interface ColorFieldProps {
   onChange: (v: string) => void;
 }
 
-export const ColorField: React.FC<ColorFieldProps> = ({ label, value, onChange }) => (
+export const ColorField: FC<ColorFieldProps> = ({ label, value, onChange }) => (
   <label className={styles.fieldLabel}>
     {label}
     <div className={styles.colorFieldRow}>
@@ -149,7 +149,7 @@ export interface SelectFieldProps {
   onChange: (v: string) => void;
 }
 
-export const SelectField: React.FC<SelectFieldProps> = ({ label, value, options, onChange }) => (
+export const SelectField: FC<SelectFieldProps> = ({ label, value, options, onChange }) => (
   <label className={styles.fieldLabel}>
     {label}
     <select
@@ -172,7 +172,7 @@ export interface CheckboxFieldProps {
   onChange: (v: boolean) => void;
 }
 
-export const CheckboxField: React.FC<CheckboxFieldProps> = ({ label, checked, onChange }) => (
+export const CheckboxField: FC<CheckboxFieldProps> = ({ label, checked, onChange }) => (
   <label
     className={styles.checkboxField}
   >
@@ -228,7 +228,7 @@ const LINEAR_EASINGS: { value: EasingFunction; label: string }[] = [
   { value: 'none', label: '线性 Linear' },
 ];
 
-export const EasingSelectField: React.FC<EasingSelectFieldProps> = ({ value, onChange }) => (
+export const EasingSelectField: FC<EasingSelectFieldProps> = ({ value, onChange }) => (
   <label className={styles.fieldLabel}>
     Easing
     <select

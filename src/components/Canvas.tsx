@@ -1,4 +1,5 @@
-import React, { useRef, useEffect, useState } from 'react';
+import { useRef, useEffect, useState } from 'react';
+import type { FC, MouseEvent as ReactMouseEvent, KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useAppStore } from '../store';
@@ -8,9 +9,21 @@ import styles from './Canvas.module.css';
 
 gsap.registerPlugin(ScrollTrigger);
 
+const isEditableElement = (el: HTMLElement | null): boolean => {
+  let current = el;
+  while (current) {
+    const tag = current.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || current.isContentEditable) {
+      return true;
+    }
+    current = current.parentElement as HTMLElement | null;
+  }
+  return false;
+};
+
 const CANVAS_WIDTH = 1200;
 
-export const Canvas: React.FC = () => {
+export const Canvas: FC = () => {
   const {
     project,
     selectedElementId,
@@ -41,7 +54,7 @@ export const Canvas: React.FC = () => {
       if (isPreviewMode) return;
 
       const active = document.activeElement as HTMLElement | null;
-      if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable)) return;
+      if (isEditableElement(active)) return;
 
       const isCtrl = e.ctrlKey || e.metaKey;
 
@@ -74,7 +87,7 @@ export const Canvas: React.FC = () => {
     }
   };
 
-  const handleElementMouseDown = (e: React.MouseEvent, element: CanvasElement) => {
+  const handleElementMouseDown = (e: ReactMouseEvent, element: CanvasElement) => {
     if (isPreviewMode) return;
     e.stopPropagation();
     setSelectedElementId(element.id);
@@ -88,7 +101,7 @@ export const Canvas: React.FC = () => {
     setDragging(element.id);
   };
 
-  const handleMouseMove = (e: React.MouseEvent) => {
+  const handleMouseMove = (e: ReactMouseEvent) => {
     if (!containerRef.current) return;
     const containerRect = containerRef.current.getBoundingClientRect();
 
@@ -148,7 +161,7 @@ export const Canvas: React.FC = () => {
     setResizeInfo(null);
   };
 
-  const handleResizeStart = (e: React.MouseEvent, element: CanvasElement, handle: string) => {
+  const handleResizeStart = (e: ReactMouseEvent, element: CanvasElement, handle: string) => {
     if (isPreviewMode) return;
     e.stopPropagation();
     setResizeInfo({
@@ -163,7 +176,7 @@ export const Canvas: React.FC = () => {
     });
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
+  const handleKeyDown = (e: ReactKeyboardEvent) => {
     if (isPreviewMode) return;
 
     const isCtrl = e.ctrlKey || e.metaKey;
@@ -262,14 +275,14 @@ export const Canvas: React.FC = () => {
             {isSelected(element.id) && !isPreviewMode && (
               <div className={styles.actionToolbar}>
                 <button
-                  className={`${styles.actionBtn} ${styles.actionBtnBlue}`}
+                  className={`${styles.actionBtn} ${styles.actionBtnCopy}`}
                   onClick={(e) => { e.stopPropagation(); duplicateElement(element.id); }}
                   title="复制 (Ctrl/⌘ + D)"
                 >
                   📋
                 </button>
                 <button
-                  className={`${styles.actionBtn} ${styles.actionBtnRed}`}
+                  className={`${styles.actionBtn} ${styles.actionBtnDelete}`}
                   onClick={(e) => { e.stopPropagation(); deleteElement(element.id); }}
                   title="删除 (Delete)"
                 >

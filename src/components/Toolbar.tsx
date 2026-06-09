@@ -1,11 +1,9 @@
-import React from 'react';
+import type { FC } from 'react';
 import { useAppStore } from '../store';
 import type { TemplateType } from '../types';
 import styles from './Toolbar.module.css';
 
-interface ToolbarProps {}
-
-export const Toolbar: React.FC<ToolbarProps> = () => {
+export const Toolbar: FC = () => {
   const {
     addElement,
     applyTemplate,

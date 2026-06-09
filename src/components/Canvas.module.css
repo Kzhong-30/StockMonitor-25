@@ -182,10 +182,16 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 }
 
-.actionBtnBlue {
+.actionBtnCopy {
   background: #3b82f6;
 }
+.actionBtnCopy:hover {
+  background: #2563eb;
+}
 
-.actionBtnRed {
+.actionBtnDelete {
   background: #ef4444;
+}
+.actionBtnDelete:hover {
+  background: #dc2626;
 }

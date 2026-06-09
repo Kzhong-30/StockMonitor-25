@@ -1,4 +1,5 @@
-import React, { useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
+import type { FC, MouseEvent as ReactMouseEvent, CSSProperties } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import type { CanvasElement, TextElement, ImageElement, CardElement } from '../types';
@@ -11,7 +12,7 @@ interface ElementRendererProps {
   isPreview: boolean;
 }
 
-export const ElementRenderer: React.FC<ElementRendererProps> = ({ element, isPreview: isPreviewMode }) => {
+export const ElementRenderer: FC<ElementRendererProps> = ({ element, isPreview: isPreviewMode }) => {
   const ref = useRef<HTMLDivElement>(null);
   const { selectedElementId, setSelectedElementId } = useAppStore();
   const isSelected = selectedElementId === element.id;
@@ -100,14 +101,14 @@ export const ElementRenderer: React.FC<ElementRendererProps> = ({ element, isPre
     }
   }, [isPreviewMode]);
 
-  const handleClick = (e: React.MouseEvent) => {
+  const handleClick = (e: ReactMouseEvent) => {
     if (!isPreviewMode) {
       e.stopPropagation();
       setSelectedElementId(element.id);
     }
   };
 
-  const baseStyle: React.CSSProperties = {
+  const baseStyle: CSSProperties = {
     position: 'absolute',
     left: element.x,
     top: element.y,

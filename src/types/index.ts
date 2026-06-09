@@ -42,8 +42,8 @@ export type AnimationConfig = {
   colorFrom: string;
   colorTo: string;
   enableColorChange: boolean;
-  triggerStart: TriggerPoint;
-  triggerEnd: TriggerPoint;
+  triggerStart: string;
+  triggerEnd: string;
   duration: number;
   delay: number;
   easing: EasingFunction;

@@ -1,4 +1,4 @@
-import React from 'react';
+import type { FC } from 'react';
 import { useAppStore } from '../store';
 import styles from './PropertyPanel.module.css';
 import {
@@ -34,7 +34,7 @@ const TRIGGER_POINTS: { value: TriggerPoint; label: string }[] = [
   { value: '80%', label: '80% (底部进入)' },
 ];
 
-export const PropertyPanel: React.FC = () => {
+export const PropertyPanel: FC = () => {
   const {
     project,
     selectedElementId,
@@ -137,7 +137,7 @@ export const PropertyPanel: React.FC = () => {
                 { value: 'center', label: '居中' },
                 { value: 'right', label: '右对齐' },
               ]}
-              onChange={(v) => updateElement(element.id, { textAlign: v as any } as Partial<TextElement>)}
+              onChange={(v) => updateElement(element.id, { textAlign: v as TextElement['textAlign'] } as Partial<TextElement>)}
             />
           </Section>
         )}
@@ -169,7 +169,7 @@ export const PropertyPanel: React.FC = () => {
                 { value: 'contain', label: 'Contain (包含)' },
                 { value: 'fill', label: 'Fill (拉伸)' },
               ]}
-              onChange={(v) => updateElement(element.id, { objectFit: v as any } as Partial<ImageElement>)}
+              onChange={(v) => updateElement(element.id, { objectFit: v as ImageElement['objectFit'] } as Partial<ImageElement>)}
             />
           </Section>
         )}

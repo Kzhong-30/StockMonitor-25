@@ -1,8 +1,8 @@
-import React from 'react';
+import type { FC } from 'react';
 import { useAppStore } from '../store';
 import styles from './TopBar.module.css';
 
-export const TopBar: React.FC = () => {
+export const TopBar: FC = () => {
   const { project, isPreviewMode, setIsPreviewMode, saveProject, setShowProjectManager, exportToHTML } = useAppStore();
 
   const handleExport = () => {

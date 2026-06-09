@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:undo": "npx tsx src/tests/undoRedo.test.ts 2>&1",
+    "test:resize": "npx tsx src/tests/resize.test.ts 2>&1"
   },
   "dependencies": {
     "gsap": "^3.15.0",

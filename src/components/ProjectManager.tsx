@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
+import type { FC } from 'react';
 import { useAppStore } from '../store';
 import styles from './ProjectManager.module.css';
 
-export const ProjectManager: React.FC = () => {
+export const ProjectManager: FC = () => {
   const {
     showProjectManager,
     setShowProjectManager,
